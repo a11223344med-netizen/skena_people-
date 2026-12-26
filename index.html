@@ -1,0 +1,110 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>سكينة</title>
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0d4f4b">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf5ee;--card:#fff;--ink:#2b2440;--mute:#756d88;--ac:#6d4aa8;--gold:#e8a13a;--line:#ebe3d8}
+.dark{--bg:#171324;--card:#241e36;--ink:#f1ecfa;--mute:#a79fbd;--ac:#a98ae0;--line:#372f4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,sans-serif;padding:env(safe-area-inset-top) 0 90px}
+main{max-width:520px;margin:auto;padding:14px}h2{font-size:1.1rem;margin:18px 0 8px}small{color:var(--mute);display:block}
+.card,.row{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:8px}
+.hero{background:linear-gradient(135deg,#4b2f7f,#8a5bb5);color:#fff;border:0}.hero b{font-size:2rem;display:block}
+.row{display:flex;gap:10px;align-items:center}.row span{flex:1}.ok span{text-decoration:line-through;opacity:.5}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ac)}button.p{background:var(--ac);color:#fff;border:0;font-weight:700}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g>*{text-align:center}
+.bar{height:10px;background:#fff4;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;font-size:.7rem;padding:8px 2px}nav .on{color:var(--ac);font-weight:800}
+#in{position:fixed;inset:0;z-index:9;background:linear-gradient(#2a1a4d,#6d4aa8);color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+#in img{width:120px;border-radius:30px}#wb{position:fixed;inset:0;z-index:8;background:#fff;display:flex;flex-direction:column}#wb canvas{flex:1;touch-action:none}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="ui.css">
+<div id="sp"><img src="icon-512.png" alt=""><h1>سكينة</h1><div>خطوة النهارده بتقرّبك</div></div>
+<div id="in"><img src="icon-512.png" alt=""><h1>سكينة</h1><div>هدوء، وخطوة خطوة هتوصل</div><input id="nm" placeholder="اسمك"><button id="go">يلا نبدأ</button></div>
+<main id="v"></main><nav id="nav"></nav>
+<div id="wb" hidden><div><input type="color" id="col" value="#4b2f7f"><button id="cl">مسح</button><button id="sv" class="p">حفظ</button><button id="x">قفل</button></div><canvas id="cv"></canvas></div>
+<script>
+const $=s=>document.querySelector(s),DAY=864e5,START=new Date(2026,11,25).getTime(),SUB=['عربي','إنجليزي','رياضة','فيزياء','كيمياء'];
+let S={name:'',done:{},edit:{},custom:[],hours:0,dark:false,exam:'',log:{},pray:{},day:'',plan:[]};
+try{Object.assign(S,JSON.parse(localStorage.sakina))}catch(e){}
+const save=()=>{try{localStorage.sakina=JSON.stringify(S)}catch(e){alert('الحفظ فشل')}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=(d=new Date())=>d.toLocaleDateString('en-CA');
+const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' س'};
+const B=[],one=(s,n,h,p)=>B.push({id:s+n,s,n,h,p}),ser=(s,p,l)=>l.split(' ').forEach((t,i)=>{const[h,m]=t.split(':');one(s,p+' '+(i+1),+h+m/60)});
+one('إنجليزي','مراجعة أحمد طارق، 6 يونت',4.5,1);
+[['الأسبوع الأول',7.27],['الأسبوع التاني',6.12],['محاضرة 13',4.88],['محاضرة 14',4.65],['محاضرة 15',2.5]].forEach(a=>one('عربي',...a,1));
+one('كيمياء','مراجعة الخميس 24/12',2.5,1);
+[['تأسيسية',1.88],['مستوى 1',2.58],['مستوى 2',2],['مستوى 3',1.67],['مستوى 4',1.73]].forEach(a=>one('فيزياء','إنقاذ: '+a[0],a[1],1));
+ser('رياضة','فراغية محاضرة','4:25 6:01 5:10 9:02 6:07 5:03 9:03');ser('رياضة','تفاضل وتكامل حصة','3:50 3:33 7:09 4:00 4:06 17:14');
+one('رياضة','ورشة حل التفاضل والتكامل',4.48);
+[[7,5],[8,4.5],[9,4.67],[10,4.57],[11,11.28]].forEach(a=>one('رياضة','تفاضل وتكامل حصة '+a[0],a[1]));one('رياضة','التفاضل الحصة الأولى',1.52);
+ser('رياضة','استاتيكا حصة','5:14 4:45 5:31 6:38 6:17 4:28 5:51');one('رياضة','مراجعة الاستاتيكا',10);
+ser('فيزياء','فصل 2 محاضرة','8:36 9:21 9:08 7:08 8:19 8:43 4:44');one('فيزياء','فصل 2 ورشة حل',2.05);ser('فيزياء','فصل 3 محاضرة','7:26 4:05');
+one('كيمياء','شهر 5 أسبوع 3',11.33);one('كيمياء','شهر 5 أسبوع 4',13.33);
+// [weekday (0=Sunday), hour, subject, kind, estimated hours]
+const W=[[0,0,'إنجليزي','حل',2],[0,0,'رياضة','شرح',5.5],[2,0,'عربي','شرح',5],[3,0,'إنجليزي','شرح',3],[3,0,'رياضة','شرح',5.5],[3,13,'فيزياء','شرح',8],[4,18,'كيمياء','مراجعة الخميس',2.5],[6,0,'عربي','حل',2],[6,0,'كيمياء','محاضرة',12]];
+const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function rel(until){const a=[];for(let d=new Date(START);d<=until;d.setDate(d.getDate()+1))W.forEach(([w,h,s,k,e])=>{const at=new Date(d).setHours(h);if(d.getDay()==w&&at>START&&at<=until&&!(w==4&&at>START+112*DAY))a.push({id:'n'+key(d)+s+k,s,n:k+' '+d.getDate()+'/'+(d.getMonth()+1),h:e,at})});return a}
+const all=u=>[...B,...S.custom,...rel(u)].map(x=>{const h=S.edit[x.id]||x.h;return{...x,h,left:h-(S.done[x.id]||0)}});
+const open=x=>x.left>=.1,isNew=(x,t)=>x.at&&t-x.at<7*DAY;
+let cap=t=>{const i=Math.floor((t-START)/DAY);return +S.hours||(i<2?6:i<15?10:i<25?12:14)};
+function fill(items,t){let c=cap(t);const out=[],take=(x,m)=>{const h=Math.min(x.left,m,c);if(h<.1)return 0;out.push({id:x.id,s:x.s,n:x.n,h});x.left-=h;c-=h;return h};
+ let q=c*.65;for(const x of items.filter(x=>isNew(x,t)&&open(x))){if(q<.1)break;q-=take(x,q)}
+ let z=t<START+7*DAY?c:5;for(const p of items.filter(x=>x.p&&open(x))){if(z<.1)break;z-=take(p,z)}
+ const order=['رياضة','فيزياء','رياضة','كيمياء','عربي','إنجليزي'];
+ for(let i=0;c>.4&&i<40;i++){const x=items.find(x=>open(x)&&!isNew(x,t)&&x.s==order[i%6]);if(x)take(x,3.5)}return out}
+function finish(){const now=Date.now(),end=now+200*DAY,a=all(new Date(end));for(let t=now;t<end;t+=DAY){fill(a.filter(x=>!x.at||x.at<=t),t);if(!a.some(x=>!x.at&&open(x)))return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}return'بعد أكتر من 6 شهور'}
+function today(){if(S.day!=key()){S.day=key();S.plan=fill(all(new Date()),Date.now());save()}return S.plan}
+const streak=()=>{let n=0,d=new Date();if(!S.log[key(d)])d.setDate(d.getDate()-1);while(S.log[key(d)]){n++;d.setDate(d.getDate()-1)}return n};
+const addLog=m=>{S.log[key()]=Math.max(0,(S.log[key()]||0)+m)};
+let tab='today',sub='',end=0,len=25,urls=[];
+const TABS={today:'☀️ اليوم',list:'📚 التراكمات',study:'✏️ يلا نذاكر',focus:'⏳ تركيز',more:'⚙️ المزيد'};
+const item=x=>`<div class="row"><span><b>${x.s}</b> ${esc(x.n)}<small>باقي ${hm(x.left)}</small></span><button data-e="${esc(x.id)}">المدة</button><button data-d="${esc(x.id)}" data-h="${x.left}">خلصت</button></div>`;
+function db(mode,fn){return new Promise((ok,no)=>{const r=indexedDB.open('sakina',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}})}
+const put=o=>db('readwrite',s=>s.add({...o,sub})).then(draw).catch(()=>alert('الملف ما اتحفظش، غالباً المساحة'));
+async function draw(){
+ document.body.className=S.dark?'dark':'';nav.innerHTML=Object.entries(TABS).map(([k,n])=>`<button data-t="${k}" class="${k==tab?'on':''}">${n}</button>`).join('');
+ const a=all(new Date()),now=Date.now();let h='';
+ if(tab=='today'){const p=today(),d=p.filter(x=>x.ok).length;
+  h=`<div class="card hero">أهلاً يا ${esc(S.name)}<b>${d} من ${p.length}</b><div class="bar"><i style="width:${p.length?d/p.length*100:0}%"></i></div>${d==p.length?'ما شاء الله، يومك اكتمل 🎉':d?'كمّل، إنت ماشي صح':'ابدأ بأول واحدة بس'}<br>🔥 ${streak()} يوم ورا بعض${S.exam?' · باقي '+Math.ceil((new Date(S.exam)-now)/DAY)+' يوم على الامتحان':''}</div>`
+  +p.map((x,i)=>`<label class="row ${x.ok?'ok':''}"><input type="checkbox" data-c="${i}" ${x.ok?'checked':''}><span><b>${x.s}</b> ${esc(x.n)}<small>${hm(x.h)}</small></span></label>`).join('')+`<small>القديم هيخلص تقريباً: ${finish()}</small>`}
+ if(tab=='list'){const n=a.filter(x=>open(x)&&isNew(x,now)),o=a.filter(x=>open(x)&&!isNew(x,now));
+  h=`<h2>🆕 الجديد (${n.length})</h2><small>بعد 7 أيام من غير سماع بيتنقل للقديم لوحده</small>${n.map(item).join('')}<h2>📦 القديم: ${hm(o.reduce((s,x)=>s+x.left,0))}</h2>`+SUB.map(s=>{const l=o.filter(x=>x.s==s);return`<details class="card"><summary>${s} (${l.length})</summary>${l.map(item).join('')}</details>`}).join('')+`<button class="p" data-a="add">+ أضف درس</button>`}
+ if(tab=='study'){if(!sub)h='<h2>اختار المادة</h2><div class="g">'+SUB.map(s=>`<button class="card" data-s="${s}">${s}</button>`).join('')+'</div>';
+  else{let f=[];try{f=(await db('readonly',s=>s.getAll())).filter(x=>x.sub==sub)}catch(e){}urls.forEach(URL.revokeObjectURL);urls=[];
+   h=`<button data-s="">رجوع</button><h2>${sub}</h2><div class="g"><label class="card">📎 PDF / فيديو / صورة<input type="file" id="up" hidden multiple></label><button class="card" data-a="board">🖊️ سبورة</button><button class="card" data-a="link">🔗 لينك</button><button class="card" data-a="note">💻 كود / ملاحظة</button></div>`
+   +f.map(x=>{let b;if(x.blob){const u=URL.createObjectURL(x.blob);urls.push(u);b=`<a href="${u}" target="_blank">${esc(x.name)}</a>`}else b=x.url?`<a href="${esc(x.url)}" target="_blank">${esc(x.url)}</a>`:`<pre style="white-space:pre-wrap">${esc(x.text)}</pre>`;return`<div class="row"><span>${b}</span><button data-r="${x.id}">حذف</button></div>`}).join('')}}
+ if(tab=='focus')h=`<div class="card hero" style="text-align:center"><b id="tm" style="font-size:4rem">${len}:00</b>ركّز، والموبايل على جنب</div><div class="g">${[25,45,60,90].map(m=>`<button data-m="${m}">${m} دقيقة</button>`).join('')}</div><p><button class="p" data-a="run" style="width:100%">${end?'إيقاف':'ابدأ'}</button></p><small>دقايق النهارده: ${S.log[key()]||0}</small>`;
+ if(tab=='more'){const pr=S.pray[key()]||[];h='<h2>🕌 صلاة النهارده</h2><div class="card">'+['الفجر','الظهر','العصر','المغرب','العشاء'].map((p,i)=>`<label><input type="checkbox" data-p="${i}" ${pr[i]?'checked':''}> ${p} </label>`).join('')+'</div><h2>📅 جدول نزول المحاضرات</h2>'+DN.map((d,i)=>{const l=W.filter(w=>w[0]==i);return l.length?`<div class="card"><b>${d}</b>${l.map(w=>`<small>${w[2]}: ${w[3]}${w[1]?' الساعة '+(w[1]-12):''}</small>`).join('')}</div>`:''}).join('')
+  +`<h2>📊 آخر 7 أيام</h2><div class="card">${[...Array(7)].map((_,i)=>{const d=new Date(now-i*DAY);return`<small>${DN[d.getDay()]}: ${S.log[key(d)]||0} دقيقة</small>`}).join('')}</div><h2>الإعدادات</h2><div class="card">ساعات اليوم <select id="hr">${[0,6,8,10,12,14].map(n=>`<option value="${n}" ${n==S.hours?'selected':''}>${n||'الخطة المتدرجة'}</option>`).join('')}</select><p>ميعاد الامتحان <input type="date" id="ex" value="${S.exam}"></p><button data-a="dark">ليلي / نهاري</button> <button data-a="exp">نسخة احتياطية</button> <label>استرجاع <input type="file" id="imp" accept=".json"></label><small>النسخة فيها تقدمك، مش الملفات المرفوعة.</small></div>`}
+ v.innerHTML=h}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t){tab=d.t;sub=''}else if('s'in d)sub=d.s;else if(d.m){len=+d.m;end=0}else if(d.r){if(!confirm('تحذف؟'))return;db('readwrite',s=>s.delete(+d.r)).then(draw);return}
+ else if(d.e){const h=parseFloat(prompt('المدة بالساعات (مثلاً 2.5)'));if(!(h>0))return;S.edit[d.e]=h;S.day=''}
+ else if(d.d){S.done[d.d]=(S.done[d.d]||0)+ +d.h;addLog(0);S.plan.forEach(x=>{if(x.id==d.d)x.ok=true})}
+ else if(d.a=='dark')S.dark=!S.dark;
+ else if(d.a=='run'){if(end){addLog(Math.round(len-(end-Date.now())/6e4));end=0}else end=Date.now()+len*6e4}
+ else if(d.a=='add'){const s=prompt('المادة: '+SUB.join('، ')),n=s&&prompt('اسم الدرس'),h=n&&parseFloat(prompt('كام ساعة؟'));if(!SUB.includes(s)||!(h>0))return;S.custom.push({id:'c'+Date.now(),s,n,h});S.day=''}
+ else if(d.a=='link'){const u=prompt('اللينك');if(u&&/^https?:\/\//.test(u))put({url:u});return}
+ else if(d.a=='note'){v.insertAdjacentHTML('beforeend','<textarea id="nt" rows="6" style="width:100%"></textarea><button class="p" data-a="sn">حفظ</button>');return}
+ else if(d.a=='sn'){put({text:$('#nt').value});return}
+ else if(d.a=='board'){wb.hidden=false;cv.width=cv.clientWidth;cv.height=cv.clientHeight;return}
+ else if(d.a=='exp'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));l.download='sakina.json';l.click();return}
+ else return;save();draw()};
+document.onchange=e=>{const t=e.target,d=t.dataset;
+ if(d.c){const x=S.plan[d.c];x.ok=t.checked;S.done[x.id]=Math.max(0,(S.done[x.id]||0)+(x.ok?x.h:-x.h));addLog((x.ok?1:-1)*Math.round(x.h*60))}
+ else if(d.p){(S.pray[key()]??=[])[d.p]=t.checked}
+ else if(t.id=='up'){[...t.files].forEach(f=>put({blob:f,name:f.name}));return}
+ else if(t.id=='hr'){S.hours=+t.value;S.day=''}else if(t.id=='ex')S.exam=t.value;
+ else if(t.id=='imp'){t.files[0].text().then(j=>{const o=JSON.parse(j);if(!o.done||!o.plan)throw 0;Object.assign(S,o);save();draw()}).catch(()=>alert('ملف غير صحيح'));return}
+ else return;save();draw()};
+setInterval(()=>{if(!end)return;const s=Math.max(0,Math.round((end-Date.now())/1000)),t=$('#tm');if(t)t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(!s){end=0;addLog(len);save();navigator.vibrate?.(600);draw();alert('برافو! خد راحة 5 دقايق')}},1000);
+const c=cv.getContext('2d');let on=0;const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{on=1;c.beginPath();c.moveTo(...pt(e))};cv.onpointermove=e=>{if(!on)return;c.strokeStyle=col.value;c.lineWidth=3;c.lineCap='round';c.lineTo(...pt(e));c.stroke()};cv.onpointerup=cv.onpointercancel=()=>on=0;
+cl.onclick=()=>c.clearRect(0,0,cv.width,cv.height);x.onclick=()=>wb.hidden=true;sv.onclick=()=>cv.toBlob(b=>{wb.hidden=true;put({blob:b,name:'سبورة '+key()+'.png'})});
+go.onclick=()=>{S.name=nm.value.trim()||'بطل';save();$('#in').hidden=true;draw()};
+if(S.name)$('#in').hidden=true;draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script><script src="ui.js"></script><script src="quran.js"></script><script src="extra.js"></script><script src="boost.js"></script><script src="more.js"></script><script src="names.js"></script><script src="week.js"></script><script src="theme.js"></script><script src="v1.js"></script><script src="public.js"></script><script src="adhkar.js"></script></html>
